@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Riff Dinanza — ¿Adivinas el riff?</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:     #e63946;
+      --red-dim: #a82832;
+      --gold:    #f4a261;
+      --bg:      #0d0d0d;
+      --bg2:     #151515;
+      --bg3:     #1e1e1e;
+      --border:  #2a2a2a;
+      --text:    #f0f0f0;
+      --text-2:  #999;
+      --text-3:  #555;
+      --radius:  10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    .header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo span { color: var(--red); }
+
+    .header-nav { display: flex; gap: 8px; }
+    .nav-link {
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: color .15s, border-color .15s;
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--text-3); }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 72px 24px 56px;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(230,57,70,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .edition-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(230,57,70,.15);
+      border: 1px solid rgba(230,57,70,.35);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(56px, 10vw, 96px);
+      line-height: .95;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      color: var(--red);
+      font-style: normal;
+      display: block;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text-2);
+      max-width: 480px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    /* ── Countdown ── */
+    .countdown-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 48px;
+    }
+    .countdown-unit {
+      text-align: center;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      min-width: 72px;
+    }
+    .countdown-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--red);
+      display: block;
+    }
+    .countdown-label {
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .countdown-sep {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      color: var(--text-3);
+      margin-bottom: 16px;
+    }
+    .countdown-closed {
+      font-size: 14px;
+      color: var(--text-2);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 24px;
+    }
+
+    /* ── Video ── */
+    .section { max-width: 820px; margin: 0 auto; padding: 0 24px 64px; position: relative; z-index: 1; }
+
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .video-wrap iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .video-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
+    }
+    .video-placeholder svg { width: 56px; height: 56px; color: var(--text-3); }
+    .video-placeholder p { color: var(--text-3); font-size: 15px; }
+
+    /* ── Clue ── */
+    .clue-box {
+      margin-top: 20px;
+      padding: 14px 20px;
+      background: rgba(244,162,97,.07);
+      border: 1px solid rgba(244,162,97,.25);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .clue-box svg { width: 18px; height: 18px; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+    .clue-text { font-size: 14px; color: var(--gold); line-height: 1.5; }
+    .clue-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; display: block; margin-bottom: 3px; }
+
+    /* ── Contador participantes ── */
+    .counter-bar {
+      text-align: center;
+      padding: 24px 0 32px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+    .counter-bar strong { color: var(--text); font-size: 28px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; margin-right: 6px; }
+
+    /* ── Formulario ── */
+    .form-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+    }
+    .form-card h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .form-card p { font-size: 14px; color: var(--text-2); margin-bottom: 28px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-full { grid-column: 1 / -1; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text-3);
+      margin-bottom: 7px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      transition: border-color .15s;
+      resize: none;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+    .field .hint {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn-submit:hover { background: var(--red-dim); }
+    .btn-submit:active { transform: scale(.98); }
+    .btn-submit:disabled { background: var(--bg3); color: var(--text-3); cursor: not-allowed; }
+
+    /* ── Código de verificación ── */
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 36px 24px;
+    }
+    .success-icon { font-size: 48px; margin-bottom: 16px; }
+    .success-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .success-box p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+    .code-display {
+      display: inline-block;
+      margin: 20px 0;
+      padding: 12px 28px;
+      background: var(--bg3);
+      border: 2px solid var(--red);
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 4px;
+      color: var(--red);
+    }
+
+    /* ── Cerrado ── */
+    .contest-closed {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-2);
+    }
+    .contest-closed h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    /* ── Ganador ── */
+    .winner-section {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .winner-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .winner-card {
+      display: inline-block;
+      margin: 24px 0;
+      padding: 24px 40px;
+      background: linear-gradient(135deg, rgba(244,162,97,.12), rgba(230,57,70,.08));
+      border: 1px solid rgba(244,162,97,.3);
+      border-radius: 16px;
+    }
+    .winner-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      display: block;
+    }
+    .winner-instagram {
+      font-size: 16px;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+    .winner-song {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+    .winner-song strong { color: var(--text); font-size: 18px; display: block; margin-top: 4px; }
+
+    /* ── Inactivo ── */
+    .contest-inactive {
+      display: none;
+      text-align: center;
+      padding: 64px 24px;
+    }
+    .contest-inactive h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      color: var(--text-2);
+    }
+    .contest-inactive p { font-size: 15px; color: var(--text-3); margin-top: 12px; }
+
+    /* ── Hall of Fame ── */
+    .hall-section { border-top: 1px solid var(--border); padding-top: 56px; }
+    .hall-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    .hall-section h2 span { color: var(--gold); }
+
+    .hall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .hall-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      transition: border-color .15s;
+    }
+    .hall-card:hover { border-color: var(--text-3); }
+    .hall-edition { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .hall-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--gold); }
+    .hall-ig { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .hall-song { font-size: 13px; color: var(--text-2); margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    footer a { color: var(--text-3); text-decoration: none; }
+    footer a:hover { color: var(--text-2); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .header { padding: 16px 20px; }
+      .hero { padding: 48px 20px 40px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-card { padding: 24px 20px; }
+      .section { padding-bottom: 40px; }
+      .countdown-unit { min-width: 60px; padding: 10px 12px; }
+      .countdown-num { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="header">
+  <a href="/" class="logo">🎸 Riff<span>Dinanza</span></a>
+  <nav class="header-nav">
+    <a href="#participa" class="nav-link">Participar</a>
+    <a href="#hall" class="nav-link">Hall of Fame</a>
+    <a href="https://juntassisepuede.com" class="nav-link" target="_blank" rel="noopener">Portal</a>
+  </nav>
+</header>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="edition-badge" id="edition-badge" style="display:none"></div>
+  <h1>¿Adivinas<em>el Riff?</em></h1>
+  <p class="hero-sub">Escucha el riff, identifica la canción y participa en el sorteo. Solo para cuentas de Instagram.</p>
+
+  <!-- Countdown -->
+  <div id="countdown-wrap" class="countdown-wrap" style="display:none">
+    <div class="countdown-unit"><span class="countdown-num" id="cd-d">00</span><div class="countdown-label">días</div></div>
+    <div class="countdown-sep">:</div>
+    <div class="countdown-unit"><span class="countdown-num" id="cd-h">00</span><div class="countdown-label">horas</div></div>
+    <div class="countdown-sep">:</div>
+    <div class="countdown-unit"><span class="countdown-num" id="cd-m">00</span><div class="countdown-label">min</div></div>
+    <div class="countdown-sep">:</div>
+    <div class="countdown-unit"><span class="countdown-num" id="cd-s">00</span><div class="countdown-label">seg</div></div>
+  </div>
+</div>
+
+<!-- ── Contenido principal ── -->
+<div class="section">
+
+  <!-- Vídeo -->
+  <div class="video-wrap" id="video-wrap">
+    <div class="video-placeholder" id="video-placeholder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      <p>Vídeo disponible próximamente</p>
+    </div>
+  </div>
+
+  <!-- Pista -->
+  <div class="clue-box" id="clue-box" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div><span class="clue-label">Pista</span><span class="clue-text" id="clue-text"></span></div>
+  </div>
+
+  <!-- Contador -->
+  <div class="counter-bar" id="counter-bar" style="display:none">
+    <strong id="participant-count">0</strong> personas ya han participado
+  </div>
+
+  <!-- Formulario (estado: active) -->
+  <div id="participa" class="form-card" id="form-section" style="display:none">
+    <div id="form-content">
+      <h2>Envía tu respuesta</h2>
+      <p>Si aciertas, entras en el sorteo. El código que recibirás es tu comprobante de participación.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Tu nombre</label>
+          <input type="text" id="f-name" placeholder="Nombre o alias" maxlength="60"/>
+        </div>
+        <div class="field">
+          <label>Tu Instagram</label>
+          <input type="text" id="f-instagram" placeholder="@usuario" maxlength="40"/>
+          <div class="hint">Sin @ también vale</div>
+        </div>
+        <div class="field form-full">
+          <label>¿Qué canción es?</label>
+          <textarea id="f-guess" rows="3" placeholder="Artista y nombre de la canción..." maxlength="200"></textarea>
+        </div>
+      </div>
+      <div id="form-error" style="color:#e63946;font-size:13px;margin-top:12px;display:none"></div>
+      <button class="btn-submit" id="btn-submit">ENVIAR RESPUESTA</button>
+    </div>
+
+    <!-- Éxito -->
+    <div class="success-box" id="success-box">
+      <div class="success-icon">🎸</div>
+      <h3>¡Respuesta enviada!</h3>
+      <p>Este es tu código de participación. Guárdalo — lo necesitarás si ganas el sorteo.</p>
+      <div class="code-display" id="code-display"></div>
+      <p>Comenta este código en la Story de Instagram para confirmar tu participación.<br/>
+      El sorteo se realizará en directo en Instagram.</p>
+    </div>
+  </div>
+
+  <!-- Cerrado (pendiente sorteo) -->
+  <div class="contest-closed" id="contest-closed">
+    <h2>Plazo cerrado</h2>
+    <p>El concurso ya no acepta respuestas. El sorteo se realizará próximamente en directo en Instagram. ¡Pendiente!</p>
+  </div>
+
+  <!-- Ganador revelado -->
+  <div class="winner-section" id="winner-section">
+    <h2>🏆 Ganador</h2>
+    <div class="winner-card">
+      <span class="winner-name" id="winner-name"></span>
+      <div class="winner-instagram" id="winner-instagram"></div>
+    </div>
+    <div class="winner-song">
+      El riff era…<strong id="winner-song"></strong>
+    </div>
+  </div>
+
+  <!-- Inactivo -->
+  <div class="contest-inactive" id="contest-inactive">
+    <h2>Próximo riff en camino</h2>
+    <p>Síguenos en Instagram para no perderte el lanzamiento.</p>
+  </div>
+
+  <!-- Hall of Fame -->
+  <div class="hall-section" id="hall" style="margin-top:56px">
+    <h2>Hall of <span>Fame</span></h2>
+    <div class="hall-grid" id="hall-grid">
+      <p style="color:var(--text-3);font-size:14px">Aún no hay ganadores anteriores.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <a href="https://juntassisepuede.com">juntassisepuede.com</a> &nbsp;·&nbsp;
+  Un concurso de guitarra con sorteo en directo
+</footer>
+
+<script>
+let contestState = null;
+
+// ── Cargar estado ─────────────────────────────────────────────────────────────
+
+async function init() {
+  try {
+    const res = await fetch('/estado');
+    contestState = await res.json();
+  } catch {
+    contestState = { status: 'inactive', videoUrl: '', clue: '', endDate: '', winner: null, pastWinners: [] };
+  }
+  renderPage();
+}
+
+function renderPage() {
+  const s = contestState;
+
+  // Badge edición
+  if (s.edition) {
+    const badge = document.getElementById('edition-badge');
+    badge.textContent = s.edition;
+    badge.style.display = 'inline-block';
+  }
+
+  // Vídeo
+  if (s.videoUrl) {
+    const videoId = extractYouTubeId(s.videoUrl);
+    if (videoId) {
+      document.getElementById('video-placeholder').remove();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      document.getElementById('video-wrap').appendChild(iframe);
+    }
+  }
+
+  // Pista
+  if (s.clue) {
+    document.getElementById('clue-text').textContent = s.clue;
+    document.getElementById('clue-box').style.display = 'flex';
+  }
+
+  // Countdown
+  if (s.endDate && (s.status === 'active')) {
+    document.getElementById('countdown-wrap').style.display = 'flex';
+    startCountdown(new Date(s.endDate));
+  }
+
+  // Contador participantes
+  if (s.participantCount > 0 || s.status === 'active') {
+    document.getElementById('participant-count').textContent = s.participantCount || 0;
+    document.getElementById('counter-bar').style.display = 'block';
+  }
+
+  // Secciones según estado
+  hide('form-section', 'contest-closed', 'winner-section', 'contest-inactive');
+
+  if (s.status === 'active') {
+    show('form-section');
+  } else if (s.status === 'closed') {
+    show('contest-closed');
+  } else if (s.status === 'revealed') {
+    show('winner-section');
+    if (s.winner) {
+      document.getElementById('winner-name').textContent = s.winner.name || '';
+      document.getElementById('winner-instagram').textContent = s.winner.instagram ? `@${s.winner.instagram}` : '';
+      document.getElementById('winner-song').textContent = s.song || '';
+    }
+  } else {
+    show('contest-inactive');
+  }
+
+  // Hall of Fame
+  renderHall(s.pastWinners || []);
+}
+
+function show(...ids) { ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ''; }); }
+function hide(...ids) { ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; }); }
+
+// ── Countdown ─────────────────────────────────────────────────────────────────
+
+function startCountdown(endDate) {
+  function tick() {
+    const diff = endDate - Date.now();
+    if (diff <= 0) {
+      document.getElementById('countdown-wrap').innerHTML =
+        '<div class="countdown-closed">El plazo de participación ha finalizado</div>';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const sec = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-d').textContent = String(d).padStart(2, '0');
+    document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
+    document.getElementById('cd-s').textContent = String(sec).padStart(2, '0');
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ── Formulario ────────────────────────────────────────────────────────────────
+
+document.getElementById('btn-submit').addEventListener('click', async () => {
+  const name      = document.getElementById('f-name').value.trim();
+  const instagram = document.getElementById('f-instagram').value.trim();
+  const guess     = document.getElementById('f-guess').value.trim();
+  const errEl     = document.getElementById('form-error');
+  const btn       = document.getElementById('btn-submit');
+
+  if (!name || !instagram || !guess) {
+    errEl.textContent = 'Por favor, rellena todos los campos.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'ENVIANDO…';
+
+  try {
+    const res = await fetch('/participar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, instagram, guess }),
+    });
+    const data = await res.json();
+
+    if (data.ok) {
+      document.getElementById('form-content').style.display = 'none';
+      document.getElementById('success-box').style.display = 'block';
+      document.getElementById('code-display').textContent = data.code;
+      document.getElementById('participant-count').textContent = data.count;
+      document.getElementById('counter-bar').style.display = 'block';
+    } else {
+      errEl.textContent = data.error || 'Error al enviar. Inténtalo de nuevo.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'ENVIAR RESPUESTA';
+    }
+  } catch {
+    errEl.textContent = 'Error de conexión. Inténtalo de nuevo.';
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'ENVIAR RESPUESTA';
+  }
+});
+
+// ── Hall of Fame ──────────────────────────────────────────────────────────────
+
+function renderHall(winners) {
+  const grid = document.getElementById('hall-grid');
+  if (!winners || winners.length === 0) {
+    grid.innerHTML = '<p style="color:var(--text-3);font-size:14px">Aún no hay ganadores anteriores.</p>';
+    return;
+  }
+  grid.innerHTML = winners.map(w => `
+    <div class="hall-card">
+      <div class="hall-edition">${w.edition || ''}</div>
+      <div class="hall-name">${w.name}</div>
+      <div class="hall-ig">${w.instagram ? '@' + w.instagram : ''}</div>
+      <div class="hall-song">${w.song || ''}</div>
+    </div>`).join('');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function extractYouTubeId(url) {
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+name = "riffdinanza"
+main = "worker.js"
+compatibility_date = "2026-05-28"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "."
+not_found_handling = "404-page"
+
+[[kv_namespaces]]
+binding = "DATA"
+id = "a119c723f01b46bd9345da9533cf690f"
+
+[[send_email]]
+name = "EMAIL"
